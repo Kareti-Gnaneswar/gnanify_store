@@ -5,7 +5,7 @@ const mongoose = require('mongoose');
 // Create new address
 const createAddress = async (req, res) => {
   try {
-    const { userid, state, city, street, pincode, currentLocation } = req.body;
+    const { userid, state, city, street, pincode, currentLocation, tag } = req.body;
 
     const address = new Address({
       userid: new mongoose.Types.ObjectId(userid),  // ensure ObjectId
@@ -13,6 +13,7 @@ const createAddress = async (req, res) => {
       city,
       street, 
       pincode,
+      tag,
       currentLocation: {
         lattitude: currentLocation?.lattitude,
         logitude: currentLocation?.logitude,
@@ -20,7 +21,7 @@ const createAddress = async (req, res) => {
     });
 
     await address.save();
-    User.updateOne({_id:userid} , {primaryAddress:address._id})
+    await User.updateOne({_id:userid} , {primaryAddress:address._id})
     res.status(201).json({ success: true, message: 'Address created', address });
 
   } catch (error) {
@@ -82,6 +83,7 @@ const updateAddress = async (req, res) => {
         city,
         street,
         pincode,
+        tag,
         currentLocation: {
           lattitude: currentLocation?.lattitude,
           logitude: currentLocation?.logitude,
