@@ -37,6 +37,11 @@ const addressSchema = mongoose.Schema(
         required: false,
       },
     },
+    tag: {
+      type: String,
+      enum: ["Home", "Work", "Family", "Others"],
+      default: "Others",
+    },
   },
   {
     timestamps: true,
