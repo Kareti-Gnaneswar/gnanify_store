@@ -161,9 +161,9 @@ const getUserDetails = async (req, res) => {
             if (!user) {
                 user = new User({ mobileNo });
                 await user.save();
-                console.log('User created:', user);
+                console.log('User created:', user);  
             }
-
+  
             const otp = Math.floor(100000 + Math.random() * 900000);
             console.log(`OTP for ${mobileNo}: ${otp}`);
 
@@ -194,6 +194,7 @@ const getUserDetails = async (req, res) => {
                 if (!user) {
                     return res.status(404).json({ message: 'User not found' });
                 }
+                
 
                 const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET);
 

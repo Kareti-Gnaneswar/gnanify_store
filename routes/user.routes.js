@@ -2,7 +2,8 @@ const express = require('express');
 const router = express.Router();
 const userAuth = require('../middlewares/userAuth')
 const {  getid,createUser,registerUsers, otpLogin, startRoute, verifyOtp, deleteUser, getUserDetails, emailOtp,updateUser,updateUserById  } = require('../controllers/user.controllers')
-const User=require('../models/user.models')
+const User=require('../models/user.models');
+const { loginWithOtpViaWhatsapp, verifyWhatsappOtp } = require('../controllers/LoginControllers');
 //starter route
 router.get('/', startRoute)
 //otp login
@@ -31,5 +32,12 @@ router.post('/post',createUser)
 router.put('/updateAddress' , userAuth, )
 
 router.get('/getbyid/:id', getid)
+
+//whatspp send otp 
+router.post('/whatsapp-otp' , loginWithOtpViaWhatsapp)
+router.post('/whatapp-otp-verification' , verifyWhatsappOtp)
+
+//whatsapp verify otp 
+
 
 module.exports = router
