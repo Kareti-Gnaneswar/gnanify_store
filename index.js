@@ -4,7 +4,7 @@ const connectDb = require("./config/db")
 const session = require("express-session")
 const addressRoutes = require('./routes/addressRoutes')
 const deliveryBoyRoutes = require('./routes/deliveryBoyRoutes')
-require("dotenv").config() 
+require('dotenv').config();
 const orderRoutes = require("./routes/order.routes")
 const medicineRoutes = require("./routes/medicineRoutes")
 const DeliveryAssessment = require('./routes/DeliveryAssessmentRoutes')
@@ -14,6 +14,7 @@ const wishlist = require('./routes/wishlistRoutes')
 const StoreAddress = require('./routes/storeAddressRoutes')
 const fileUpload = require('express-fileupload');
 const AdminRoutes = require("./routes/Admin.routes")
+const Payment = require("./routes/payment.routes");
 
 const port = process.env.PORT || 3001
 const sec= process.env.JWT_SECRET
@@ -55,6 +56,7 @@ app.use('/api/medicines' , medicineRoutes)
 app.use('/api/medicine', medicineRoutes);
 app.use('/api', Active )
 app.use("/api/admin" , AdminRoutes)
+app.use("/api", Payment)
 
 app.listen(port , ()=>{
     console.log(`app is listening at http://localhost:${port}`)
