@@ -22,4 +22,4 @@ async function sentOtpViaWhatsapp(number , otp) {
 }
 
 
-export default sentOtpViaWhatsapp
+module.exports = sentOtpViaWhatsapp;
