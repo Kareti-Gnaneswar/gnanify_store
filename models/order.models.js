@@ -33,7 +33,7 @@ const orderSchema = new mongoose.Schema({
   discount: { type: Number, default: 0 },
   total_amount: { type: Number, required: true }, 
 
-  paymentMethod: { type: String, enum: ['COD', 'RAZORPAY','PAYU'], default: 'COD' },
+  paymentMethod: { type: String, enum: ['COD', 'RAZORPAY','PAYU','CASHFREE'], default: 'COD' },
   payment_id: {
     type:mongoose.Schema.Types.ObjectId,
     ref: 'Payment',
