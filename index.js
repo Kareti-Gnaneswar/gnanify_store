@@ -24,10 +24,10 @@ connectDb()
 const app = express()
 app.use(cors())
 app.use(express.json())
-app.use(fileUpload({
-  useTempFiles:true,
- tempFileDir: "/tmp/",})
-)
+// app.use(fileUpload({
+//   useTempFiles:true,
+//  tempFileDir: "/tmp/",})
+// )
 
 app.use(session({
     secret: 'medicine on minute',      // 🔑 used to sign the cookie

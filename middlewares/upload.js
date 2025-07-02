@@ -1,28 +1,24 @@
-
-const multer = require('multer');
-const path = require('path');
-
-const storage = multer.diskStorage({
-    destination: (req, file, cb) => {
-        cb(null, 'uploads/');
-    },
-    filename: (req, file, cb) => {
-        cb(null, Date.now() + '-' + file.originalname);
-    }
-});
+const multer = require("multer");
+const multerS3 = require("multer-s3");
+const s3 = require("../config/s3");
 
 const upload = multer({
-    storage: storage,
-    fileFilter: (req, file, cb) => {
-        const ext = path.extname(file.originalname).toLowerCase();
-        if (ext !== '.png' && ext !== '.jpg' && ext !== '.jpeg') {
-            return cb(new Error('Only images are allowed'));
+    storage: multerS3({
+        s3: s3,
+        bucket: process.env.AWS_BUCKET_NAME,
+        acl:"public-read",
+        metadata: (req, file, cb) =>{
+            console.log(file)
+            cb(null, {fieldName: file.originalname});
+        },
+        key: (req, file, cb) => {
+            const uniqueName = Date.now() + '-' + file.originalname;
+            cb(null, uniqueName)
         }
-        cb(null, true);
-    }
-});
+    })
+})
 
-module.exports = upload;
 
+module.exports = upload
 
 

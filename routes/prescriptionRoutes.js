@@ -1,11 +1,29 @@
-const express = require('express');
-const router = express.Router();
-const upload = require('../middlewares/upload');
-const {addPrescription,deletePrescription,getPrescriptionById,getAllPrescriptions} = require('../controllers/prescriptionController');
+const express = require("express");
+const upload = require("../middlewares/upload");
+const { uploadPrescription, getallprescription, getprescription , deleteprescription, verifyPrescription, getprescriptionById, unverifyprescription } = require("../controllers/prescriptionController");
+const userAuth = require("../middlewares/userAuth");
 
-router.post('/add-pre', upload.single('image'), addPrescription);            
-router.delete('/:id', deletePrescription);                            
-router.get('/:id', getPrescriptionById);                              
-router.get('/allpre', getAllPrescriptions);                                 
+const router = express.Router()
 
-module.exports = router;
+//upload prescription
+router.post("/upload-prescription" , upload.single("file") , uploadPrescription)
+
+//get all prescription 
+router.get("/allprescription", getallprescription )
+
+//get precription by user id 
+router.get('/prescription/:id',userAuth, getprescription)
+
+//delete prescription 
+router.delete("/deleteprescription/:id", deleteprescription)
+
+//verifing prescription
+router.put("/verify/:id" , verifyPrescription)
+
+//unverifing prescription
+router.get('/unverify/:id', userAuth, unverifyprescription)
+
+//get prescription
+router.get("/prescriptionById/:id" , getprescriptionById)
+
+module.exports = router
