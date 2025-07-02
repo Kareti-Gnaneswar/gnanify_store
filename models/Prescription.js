@@ -6,10 +6,24 @@ const prescriptionSchema = new mongoose.Schema({
         type: String,
         required: true
     },
-    imageUrl: {
+    prescriptionId:{
         type: String,
         required: true
-    }
+    },
+    prescriptionUrl: {
+        type: String,
+        required: true
+    },
+    orderId: {
+        type: String
+    },
+    isVerified: {
+        type: Boolean , 
+        default:false
+    },
+    key:{
+        type:String
+    },
 }, { timestamps: true });
 
 module.exports = mongoose.model('Prescription', prescriptionSchema);

@@ -1,70 +1,122 @@
+const S3  =  require("../config/s3")
+const Prescription = require("../models/Prescription")
+const {DeleteObjectCommand} = require("@aws-sdk/client-s3")
 
-const Prescription = require('../models/Prescription');
-const fs = require('fs');
-const path = require('path');
-exports.addPrescription = async (req, res) => {
-    try {
-        const { userId } = req.body;
-        const imageUrl = req.file ? `/uploads/${req.file.filename}` : null;
+async function uploadPrescription(req , res){
+    try{
+        const prescriptionUrl = req.file.location 
+        const {userId} = req.body
 
-        if (!userId || !imageUrl) {
-            return res.status(400).json({ message: 'User ID and image are required' });
+        const prescriptionId = Date.now().toString()
+
+        if(!prescriptionUrl && userId){
+            return res.status(404).json({msg:"Please provide all the details"})
         }
 
-        const newPrescription = new Prescription({ userId, imageUrl });
-        await newPrescription.save();
-        res.status(201).json(newPrescription);
-    } catch (err) {
-        res.status(500).json({ message: 'Error uploading prescription', error: err.message });
+        const upload = new Prescription({
+            userId , 
+            prescriptionId , 
+            prescriptionUrl , 
+            key:req.file.key
+        })
+
+        await upload.save()
+
+        res.status(200).json({msg:"uploaded successfully" , status:true , data:upload})
+
+    }catch(err){
+        console.log(err)
+        res.status(500).json({msg:"Internal server error" , error:err})
     }
-};
-
-
-exports.deletePrescription = async (req, res) => {
+}
+async function getallprescription(req, res) {
     try {
-        const { id } = req.params;
-        const prescription = await Prescription.findById(id);
+        const prescriptions = await Prescription.find(); 
+        res.status(200).json({data:prescriptions});
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({msg: "Failed to fetch prescriptions", error: err});
+    }
+}
+
+async function getprescription(req, res) {
+    try{
+        const userId = req.userId
+        const precription = await Prescription.find({userId});
+        res.status(200).json({data: precription});
+    }catch(error){
+        res.status(500).json({msg:"Internal server error" , error})
+    }
+}
+
+
+async function deleteprescription(req, res){
+    try{
+        console.log("Bucket: ", process.env.AWS_BUCKET_NAME)
+        const fileKey = req.query.key 
+        const prescriptionId = req.params.id
+        console.log("this is key file" , fileKey)
+        if(!fileKey){
+            return res.status(400).json({msg:"File key doesn't match"})
+        }
+        const deletePre = await Prescription.deleteOne({prescriptionId});
+        const params = {
+            Bucket:process.env.AWS_BUCKET_NAME , 
+            Key:fileKey
+        }
+        await S3.send(new DeleteObjectCommand(params));
+        res.status(200).json({msg: "Deleted successfully", status:true , deletePre })
         
-        if (!prescription) {
-            return res.status(404).json({ message: 'Prescription not found' });
-        }
-
-        const filePath = path.join(__dirname, '..', prescription.imageUrl);
-        fs.unlink(filePath, (err) => {
-            if (err) console.error('Error deleting file:', err);
-        });
-
-        await Prescription.findByIdAndDelete(id);
-        res.status(200).json({ message: 'Prescription deleted successfully' });
-    } catch (err) {
-        res.status(500).json({ message: 'Error deleting prescription', error: err.message });
+    }catch(error){
+        console.log(error)
+        res.status(500).json({msg:"Internal server error"})
     }
+}
 
-};
+async function verifyPrescription(req , res){
+    try{
+        const {id} = req.params
+        const editPrescription = await Prescription.updateOne({prescriptionId:id} , {$set:{isVerified:true}})
+        res.status(200).json({msg:"verified successfully" , status:true})
+    }catch(err){
 
-exports.getPrescriptionById = async (req, res) => {
-    try {
-        const { id } = req.params;
-        const prescription = await Prescription.findById(id);
-
-        if (!prescription) {
-            return res.status(404).json({ message: 'Prescription not found' });
-        }
-
-        res.status(200).json(prescription);
-    } catch (err) {
-        res.status(500).json({ message: 'Error fetching prescription', error: err.message });
+        console.log("Error in verifying prescription")
+        res.status(500).json({msg:"Internal server error"})
     }
-};
+}
 
-exports.getAllPrescriptions = async (req, res) => {
-    try {
-        const { userId } = req.query;
-        const filter = userId ? { userId } : {};
-
-        const prescriptions = await Prescription.find(filter);
-        res.status(200).json(prescriptions);
-    } catch (err) {
-        res.status(500).json({ message: 'Error fetching prescriptions', error: err.message });
+async function getprescriptionById(req , res){
+    try{
+        const {id} = req.params
+        console.log(id)
+        const getprescription = await Prescription.findOne({prescriptionId:id})
+        console.log(getallprescription)
+        res.status(200).json(getprescription)
+    }catch(err){
+        console.log("Error in getting prescription by id" , err)
+        res.status(500).json({msg:"Internal server error" , err})
     }
-};
+}
+
+async function unverifyprescription(req, res) {
+    try{
+   
+        const userId = req.userId
+        const precription = await Prescription.find({userId , isVerified:false});
+        res.status(200).json({data: precription});
+    }catch(error){
+        res.status(500).json({msg:"Internal server error" , error})
+    }
+}
+module.exports = {
+    uploadPrescription,
+    getallprescription,
+    getprescription , 
+    deleteprescription,
+    verifyPrescription,
+    getprescriptionById,
+    unverifyprescription
+}
+
+
+
