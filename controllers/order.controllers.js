@@ -10,11 +10,13 @@ const Razorpay = require('razorpay');
 const crypto = require('crypto');
 const moment = require('moment');
 const mongoose = require('mongoose');
-
 const razorpay = new Razorpay({
   key_id: process.env.RAZORPAY_KEY_ID,
   key_secret: process.env.RAZORPAY_KEY_SECRET,
 });
+const merchantKey = process.env.PAYU_MERCHANT_KEY||cYozYx;
+const merchantSalt = process.env.PAYU_MERCHANT_SALT||XVWpowkUqPZ1uByK3pTytolGFfpTectL
+;
 
 function generateOrderIdFromObjectId(objectId) {
   const hex = objectId.toString().slice(-8);
@@ -33,7 +35,7 @@ exports.createOrder = async (req, res) => {
     tax = 0,
     discount = 0,
     total_amount,
-    tipAmount =0,
+    tipAmount = 0,
     paymentMethod = 'COD',
     isActive = true,
   } = req.body;
@@ -48,6 +50,8 @@ exports.createOrder = async (req, res) => {
   try {
     const tempId = new mongoose.Types.ObjectId();
     const orderId = generateOrderIdFromObjectId(tempId);
+
+    let orderStatus = (paymentMethod === 'PAYU' || paymentMethod === 'RAZORPAY') ? 'PENDING' : 'confirmed';
 
     const order = new Order({
       _id: tempId,
@@ -64,8 +68,9 @@ exports.createOrder = async (req, res) => {
       paymentMethod,
       isActive,
       orderId,
-      status: 'confirmed',
+      status: orderStatus,
     });
+
     await order.save();
 
     let payment;
@@ -75,8 +80,6 @@ exports.createOrder = async (req, res) => {
         currency: "INR",
         receipt: `receipt_${orderId}`
       });
-
-      console.log("Razorpay Order Created:", razorpayOrder);
 
       payment = await Payment.create({
         orderId: order._id,
@@ -96,24 +99,55 @@ exports.createOrder = async (req, res) => {
       });
     } else if (paymentMethod === 'PAYU') {
       const txnid = `txn_${Date.now()}`;
+      const email = req.userEmail;
+      const firstname = req.userName;
+      const productinfo = 'Medicines Purchase';
+
       payment = await Payment.create({
         orderId: order._id,
         method: 'PAYU',
-        txnid
+        txnid,
+        status: 'PENDING'
+      });
+
+      order.payment_id = payment._id;
+      await order.save();
+      const hashString = `${merchantKey}|${txnid}|${total_amount}|${productinfo}|${firstname}|${email}|||||||||||${merchantSalt}`;
+      const hash = crypto.createHash('sha512').update(hashString).digest('hex');
+
+      return res.status(201).json({
+        success: true,
+        message: 'Order created and PayU initiated.',
+        order,
+        payment,
+        payu: {
+          key: merchantKey,
+          txnid,
+          amount: total_amount,
+          productinfo,
+          firstname,
+          email,
+          phone: req.userPhone || '', 
+          surl: 'https://yourdomain.com/api/payment/payu/success',
+          furl: 'https://yourdomain.com/api/payment/payu/failure',
+          service_provider: 'payu_paisa',
+          hash,
+        }
+      });
+    } else if (paymentMethod === 'COD') {
+      payment = await Payment.create({ orderId: order._id, method: 'COD', status: 'PENDING' });
+      order.payment_id = payment._id;
+      await order.save();
+
+      return res.status(201).json({
+        success: true,
+        message: 'Order created successfully (COD).',
+        order,
+        payment
       });
     } else {
-      payment = await Payment.create({ orderId: order._id, method: 'COD', status: 'PENDING' });
+      return res.status(400).json({ success: false, message: 'Invalid payment method' });
     }
-
-    order.payment_id = payment._id;
-    await order.save();
-
-    return res.status(201).json({
-      success: true,
-      message: 'Order created successfully.',
-      order,
-      payment
-    });
 
   } catch (err) {
     console.error("Order creation error:", err);
@@ -149,7 +183,6 @@ exports.getAllOrders = async (req, res) => {
 
 // Get single order by ID
 exports.getOrderById = async (req, res) => {
-  // const userId = req.userId
   try {
     const order = await Order.findById({ _id: req.params.id })
       .populate('user_id')
