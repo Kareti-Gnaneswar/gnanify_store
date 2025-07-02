@@ -1,10 +1,10 @@
 const express = require('express');
 const router = express.Router();
 const user = require('../middlewares/userAuth');
-const { verifyRazorpay, verifyPayU } = require('../controllers/payment.controllers');
+const { initiatePayU,payuSuccess,payuFailure,verifyRazorpay } = require('../controllers/payment.controllers');
 const userAuth = require('../middlewares/userAuth');
 
 router.post('/verify/razorpay',userAuth, verifyRazorpay);
-router.post('/verify/payu', userAuth,verifyPayU);
-
+router.post('/payu/failure',userAuth,payuFailure);
+router.post('/payu/success',userAuth,payuSuccess)
 module.exports = router;

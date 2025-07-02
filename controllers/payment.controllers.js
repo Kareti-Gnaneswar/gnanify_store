@@ -1,11 +1,11 @@
-
 const crypto = require('crypto');
 const Payment = require('../models/Payment');
 const Order = require('../models/order.models');
 
 
-const merchantKey = process.env.PAYU_MERCHANT_KEY;
-const merchantSalt = process.env.PAYU_MERCHANT_SALT;
+const merchantKey = process.env.PAYU_MERCHANT_KEY||cYozYx;
+const merchantSalt = process.env.PAYU_MERCHANT_SALT||XVWpowkUqPZ1uByK3pTytolGFfpTectL;
+const payuBaseUrl = 'https://test.payu.in/_payment';
 
 exports.verifyRazorpay = async (req, res) => {
   const {
@@ -47,43 +47,40 @@ exports.verifyRazorpay = async (req, res) => {
   }
 };
 
-
-exports.verifyPayU = async (req, res) => {
+exports.payuSuccess = async (req, res) => {
   const {
-    key, txnid, amount, productinfo, firstname, email, status,
-    hash, mihpayid
+    mihpayid,
+    txnid,
+    status,
+    hash,
+    amount,
+    productinfo,
+    email,
+    firstname,
   } = req.body;
 
+  const hashString =
+    `${merchantSalt}|${status}|||||||||||${email}|${firstname}|${productinfo}|${amount}|${txnid}|${merchantKey}`;
+  const expectedHash = crypto.createHash('sha512').update(hashString).digest('hex');
+
+  if (expectedHash !== hash) return res.status(400).send("Hash mismatch");
+
   try {
-    const reverseHashString =
-      `${merchantSalt}|${status}||||||||||${email}|${firstname}|${productinfo}|${amount}|${txnid}|${key}`;
-
-    const expectedHash = crypto
-      .createHash('sha512')
-      .update(reverseHashString)
-      .digest('hex');
-
-    if (expectedHash === hash) {
-      await Payment.findOneAndUpdate(
-        { txnid },
-        {
-          status: 'SUCCESS',
-          mihpayid,
-        }
-      );
-
-      const payment = await Payment.findOne({ txnid });
-      if (payment?.orderId) {
-        await Order.findByIdAndUpdate(payment.orderId, { status: 'paid' });
-      }
-    
-      return res.status(200).json({ success: true, message: "PayU payment verified successfully" });
-    } else {
-      return res.status(400).json({ success: false, message: "Invalid PayU hash" });
+    await Payment.findOneAndUpdate({ txnid }, { status: 'SUCCESS', mihpayid });
+    const payment = await Payment.findOne({ txnid });
+    if (payment?.orderId) {
+      await Order.findByIdAndUpdate(payment.orderId, { status: 'paid' });
     }
+
+    return res.redirect('/payment-success');
   } catch (err) {
-    console.error("PayU Verification Error:", err);
-    return res.status(500).json({ success: false, message: "Server error during PayU verification" });
+    console.error('PayU Success Error:', err);
+    return res.status(500).send("Server error");
   }
 };
- 
+
+exports.payuFailure = async (req, res) => {
+  const { txnid } = req.body;
+  await Payment.findOneAndUpdate({ txnid }, { status: 'FAILED' });
+  return res.redirect('/payment-failure');
+};
