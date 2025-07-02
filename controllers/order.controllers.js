@@ -9,6 +9,7 @@ const Payment = require('../models/Payment');
 const Razorpay = require('razorpay');
 const crypto = require('crypto');
 const moment = require('moment');
+const axios = require('axios');
 const mongoose = require('mongoose');
 const razorpay = new Razorpay({
   key_id: process.env.RAZORPAY_KEY_ID,
@@ -97,7 +98,70 @@ exports.createOrder = async (req, res) => {
         payment,
         razorpayOrderId: razorpayOrder.id
       });
-    } else if (paymentMethod === 'PAYU') {
+    } else if (paymentMethod === 'CASHFREE') {
+      const txnId = `TXN${Date.now()}`;
+      const roundedAmount = Number(total_amount).toFixed(2);
+    
+      try {
+        const cashfreeTokenResponse = await axios.post(
+          process.env.CASHFREE_ENV === 'test'
+            ? 'https://test.cashfree.com/api/v2/cftoken/order'
+            : 'https://api.cashfree.com/api/v2/cftoken/order',
+          {
+            orderId: txnId,
+            orderAmount: roundedAmount,
+            orderCurrency: "INR",
+          },
+          {
+            headers: {
+              "x-client-id": process.env.CASHFREE_APP_ID,
+              "x-client-secret": process.env.CASHFREE_SECRET_KEY,
+              "Content-Type": "application/json",
+            },
+          }
+        );
+    
+        const tokenData = cashfreeTokenResponse.data;
+    
+        if (!tokenData.cftoken) {
+          console.error('Failed to get cftoken from Cashfree:', tokenData);
+          return res.status(500).json({ success: false, message: 'Failed to generate Cashfree token.' });
+        }
+    
+        payment = await Payment.create({
+          orderId: order._id,
+          method: 'CASHFREE',
+          txnid: txnId,
+          cashfreeToken: tokenData.cftoken,
+          status: 'PENDING',
+        });
+    
+        order.payment_id = payment._id;
+        await order.save();
+    
+        return res.status(201).json({
+          success: true,
+          message: 'Order created successfully.',
+          order,
+          payment,
+          cashfree: {
+            orderId: txnId,
+            token: tokenData.cftoken,
+            appId: process.env.CASHFREE_APP_ID,
+            environment: process.env.CASHFREE_ENV,
+            paymentId: payment._id,
+          },
+        });
+    
+      } catch (err) {
+        console.error('Cashfree token generation error:', err?.response?.data || err.message);
+        return res.status(500).json({
+          success: false,
+          message: 'Cashfree payment initialization failed.',
+        });
+      }
+    }
+    else if (paymentMethod === 'PAYU') {
       const txnid = `txn_${Date.now()}`;
       const email = req.userEmail;
       const firstname = req.userName;

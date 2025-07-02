@@ -8,7 +8,7 @@ const paymentSchema = new mongoose.Schema({
   },
   method: {
     type: String,
-    enum: ["COD", "RAZORPAY", "PAYU"],
+    enum: ["COD", "RAZORPAY", "PAYU", "CASHFREE"],
     required: true
   },
   status: {
@@ -29,6 +29,12 @@ const paymentSchema = new mongoose.Schema({
   mode: String,
   bank_ref_num: String,
   addedon: String,
+
+  // Cashfree fields
+  cashfreeToken: String,
+  cashfreeOrderId: String,
+  cashfreePaymentId: String,
+  cashfreeSignature: String,
 
   createdAt: {
     type: Date,
