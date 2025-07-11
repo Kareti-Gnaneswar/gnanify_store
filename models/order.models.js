@@ -8,10 +8,22 @@ const orderSchema = new mongoose.Schema({
   status: {
     type: String,
   
-    enum: ['confirmed','accepted', 'on the way', 'delivered', 'cancelled','PENDING'],
+    enum: ['confirmed', 'accepted', 'on the way', 'delivered', 'cancelled','PENDING'],
     default: 'confirmed',
   },
     totalOrders : {type:Number , default:0 },
+    DeliveryInstructions: {
+      type: String,
+      enum: [
+        "leave at door",
+        "dont ring the bell",
+        "beware of pets",
+        "give the parcel to guard"
+      ],
+      default: null,
+      lowercase: true, 
+    },
+
 
   ETA: { type : Number, default: 10 },
   orderId: {
@@ -26,6 +38,8 @@ const orderSchema = new mongoose.Schema({
     quantity: { type: Number, required: true },
     price: { type: Number, required: true },
   }],
+
+  
 
   subtotal: { type: Number, required: true },
   shippingFee: { type: Number, default: 0 },     

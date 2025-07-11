@@ -23,6 +23,7 @@ const {
     getSummary,
     setPickup,
     getDeliveryBoyOrderHistory,
+    updateOrderInstructions,
 
 
 } = require('../controllers/order.controllers');
@@ -49,6 +50,7 @@ router.put("/setPickup/:orderId", deliveryBoyAuth, setPickup)
 router.get('/getOrderHistory',deliveryBoyAuth,getDeliveryBoyOrderHistory)
 router.put('/delivered/:orderId',deliveryBoyAuth,delivered);
 
+router.put('/update-instructions', userAuth, updateOrderInstructions)
 router.get('/rev', getRevenue);
 router.get('/sales',getSales);
 router.get('/summary', getOrderSummary);
