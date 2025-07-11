@@ -15,6 +15,7 @@ const StoreAddress = require('./routes/storeAddressRoutes')
 const fileUpload = require('express-fileupload');
 const AdminRoutes = require("./routes/Admin.routes")
 const Payment = require("./routes/payment.routes");
+const ratingRoutes = require('./routes/rating.routes');
 
 const port = process.env.PORT || 3001
 const sec= process.env.JWT_SECRET
@@ -30,13 +31,13 @@ app.use(express.json())
 // )
 
 app.use(session({
-    secret: 'medicine on minute',      // 🔑 used to sign the cookie
-    resave: false,                        // 💤 don't save session if unmodified
-    saveUninitialized: false,            // 🐣 don't create session until something is stored
+    secret: 'medicine on minute',      // used to sign the cookie
+    resave: false,                        // don't save session if unmodified
+    saveUninitialized: false,            // don't create session until something is stored
     cookie: {
       maxAge: 1000 * 60 * 60,            // 1 hour
-      secure: false,                     // ⚠️ true if using HTTPS
-      httpOnly: true                     // 🔐 can't access cookie via JS
+      secure: false,                     // true if using HTTPS
+      httpOnly: true                     // can't access cookie via JS
     }
 }));
 
@@ -57,7 +58,7 @@ app.use('/api/medicine', medicineRoutes);
 app.use('/api', Active )
 app.use("/api/admin" , AdminRoutes)
 app.use("/api", Payment)
-
+app.use("/api/ratings", ratingRoutes);
 app.listen(port , ()=>{
     console.log(`app is listening at http://localhost:${port}`)
     console.log(`this${sec}`)
