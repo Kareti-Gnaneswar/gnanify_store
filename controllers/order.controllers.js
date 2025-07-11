@@ -547,7 +547,7 @@ exports.getOrderSummary = async (req, res) => {
     }, 0);
 
     const totalTipAmount = orders.reduce((sum, order) => {
-      return sum + (order.tipAmount || 0); // ✅ Safe fallback if tipAmount is undefined
+      return sum + (order.tipAmount || 0); 
     }, 0);
 
     const averageRevenue = totalOrders > 0 ? totalRevenue / totalOrders : 0;
@@ -824,3 +824,48 @@ exports.getDeliveryBoyOrderHistory = async (req, res) => {
 //     res.status(500).json({ message: 'Internal server error' });
 //   }
 // };
+
+
+exports.updateOrderInstructions = async (req, res) => {
+  const user_id = req.userId; 
+  const { orderId } = req.body; 
+  const { instructions } = req.body;
+
+  const allowedInstructions = [
+    "leave at door",
+    "dont ring the bell",
+    "beware of pets",
+    "give the parcel to guard"
+  ];
+
+  try {
+    if (!allowedInstructions.includes(instructions)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid delivery instruction"
+      });
+    }
+
+    const order = await Order.findOne({ _id: orderId, user_id });
+
+    if (!order) {
+      return res.status(404).json({
+        success: false,
+        message: "Order not found or not authorized"
+      });
+    }
+
+    order.DeliveryInstructions = instructions;
+    await order.save();
+
+    
+    res.status(200).json({
+      success: true,
+      message: "Delivery instructions updated",
+      order
+    });
+
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
