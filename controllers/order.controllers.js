@@ -832,9 +832,9 @@ exports.updateOrderInstructions = async (req, res) => {
   const { instructions } = req.body;
 
   const allowedInstructions = [
-    "leave at door",
+    "leave at the door",
     "dont ring the bell",
-    "beware of pets",
+    "beware of the pets",
     "give the parcel to guard"
   ];
 

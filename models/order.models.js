@@ -15,9 +15,9 @@ const orderSchema = new mongoose.Schema({
     DeliveryInstructions: {
       type: String,
       enum: [
-        "leave at door",
+        "leave at the door",
         "dont ring the bell",
-        "beware of pets",
+        "beware of the pets",
         "give the parcel to guard"
       ],
       default: null,
