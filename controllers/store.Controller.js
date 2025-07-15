@@ -37,7 +37,7 @@ exports.checkServiceability = async (req, res) => {
     if (typeof userLat !== 'number' || typeof userLng !== 'number') {
       return res.status(400).json({ error: "Invalid or missing userLat or userLng" });
     }
-    const MAX_RADIUS_KM = 0.00001;
+    const MAX_RADIUS_KM = 20
 
     const userPoint = turf.point([userLng, userLat]);  
 

@@ -51,19 +51,21 @@ const createMedicine = async (req, res) => {
     res.status(500).json({ message: "Error adding medicine", error: error.message });
   }
 };
-
 const getMedicines = async (req, res) => {
   try {
+   
+   const limit = parseInt(req.query.limit) || 10;
+   const skip = parseInt(req.query.skip) || 0;
     const medicines = await Medicine.find().populate({
     path: 'subcategories',
     populate: { path: 'category' }
-  });
-    res.status(200).json(medicines);
+  }).skip(skip).limit(limit);
+  const totalCount = await Medicine.countDocuments();
+    res.status(200).json({ medicines, totalCount });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
 };
-
 const getMedicineById = async (req, res) => {
   try {
     const medicine = await Medicine.findById(req.params.medicine_id);
