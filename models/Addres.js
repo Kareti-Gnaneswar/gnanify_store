@@ -9,23 +9,22 @@ const addressSchema = mongoose.Schema(
     },
     state: {
       type: String,
-      required: [true, "Please add the state"],
+      // required: [true, "Please add the state"],
     },
     city: {
       type: String,
-      required: [false, "Please add the city"],
+      // required: [false, "Please add the city"],
     },
     street: {
       type: String,
-      required: [false, "Please add the street"],
+      // required: [false, "Please add the street"],
     },
-    pincode: {
-      type: Number,
-      required: [true, "Please add the pincode"],
-    },
+ pincode: {
+  type: String,
+},
     country:{
       type: String,
-      required: [false, "Please add the pincode"],
+    //   required: [false, "Please add the pincode"],
     },
     currentLocation: {
       lattitude: {

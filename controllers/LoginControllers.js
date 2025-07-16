@@ -23,7 +23,7 @@ async function loginWithOtpViaWhatsapp(req , res){
     }catch(error){
         console.log(error)
         res.status(500).json({msg:"Internal server error" , status:500})
-    }
+    } 
 }
 
 async function verifyWhatsappOtp(req , res){
