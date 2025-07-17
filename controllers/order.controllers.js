@@ -833,7 +833,7 @@ exports.updateOrderInstructions = async (req, res) => {
 
   const allowedInstructions = [
     "leave at the door",
-    "dont ring the bell",
+    "don't ring the bell",
     "beware of the pets",
     "give the parcel to guard"
   ];

@@ -16,7 +16,7 @@ const orderSchema = new mongoose.Schema({
       type: String,
       enum: [
         "leave at the door",
-        "dont ring the bell",
+        "don't ring the bell",
         "beware of the pets",
         "give the parcel to guard"
       ],
