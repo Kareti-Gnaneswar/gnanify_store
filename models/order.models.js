@@ -55,9 +55,11 @@ const orderSchema = new mongoose.Schema({
   },
   tipAmount: {
   type: Number,
-  default: 0,
 },
-
+printedInvoiceFee: {
+  type: Boolean,
+  default: false,
+},
 
   isActive: { type: Boolean, default: true },
 
