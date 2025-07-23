@@ -33,7 +33,22 @@ const getInvestors= async (req,res) =>{
         return res.status(500).json({message:"Internal Server Error"});
     }
 };
+const deleteInvestor = async(req,res)=>{
+    const {id} =req.params;
+    try{
+        const investor = await Invest.findByIdAndDelete(id);
+        if(!investor){
+            return res.status(404).json({message:"Investor not Found"});
+        }
+        return res.status(200).json({message:"Investor deleted successfully"});
+    }
+    catch(error){
+        console.error("Error deleting investor: ",error);
+        return res.status(500).json({message:"Internal Server Error"});
+    }
+};
 module.exports={
     createInvestment,
     getInvestors,
+    deleteInvestor,
 };

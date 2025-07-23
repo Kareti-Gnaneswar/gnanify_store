@@ -16,7 +16,7 @@ const fileUpload = require('express-fileupload');
 const AdminRoutes = require("./routes/Admin.routes")
 const Payment = require("./routes/payment.routes");
 const ratingRoutes = require('./routes/rating.routes');
-
+const invest=require('./routes/investor.route');
 const port = process.env.PORT || 3001
 const sec= process.env.JWT_SECRET
 console.log(`this ${sec}`)
@@ -49,6 +49,7 @@ app.use("/api/donar", require("./routes/donar.routes"))
 app.use("/api/report", require("./routes/report.routes"))
 app.use("/earning", Earning)
 app.use("/api", DeliveryAssessment)
+app.use('/api/invest',invest)
 app.use("/api/wishlist", wishlist)
 app.use("/storeAddress", StoreAddress)
 app.use('/api/prescriptions' , require("./routes/prescriptionRoutes"))
