@@ -1,0 +1,39 @@
+const Invest = require('../models/investor.model');
+
+const createInvestment = async(req,res)=>{
+    try{
+        const {name, mobile, email, investment, background }=req.body;
+        if (!name || !mobile || !email || !investment){
+            return res.status(400).json({message:"Please fill all the details"});
+        }
+        const newInvestor = new Invest({
+            name,
+            mobile,
+            email,
+            investment,
+            background,
+        });
+
+        await newInvestor.save();
+        res.status(200).json({message:"Successfully Sent"});
+    }
+    catch(error)
+    {
+        console.error("Error Sending your data",error);
+        res.status(500).json({message:"Something Went Wrong"});
+    }
+};
+const getInvestors= async (req,res) =>{
+    try{
+        const investors=await Invest.find({});
+        return res.status(200).send({message:"Welcome admin", investors});
+    }
+    catch(error){
+        console.error("Error fetching investors: ",error);
+        return res.status(500).json({message:"Internal Server Error"});
+    }
+};
+module.exports={
+    createInvestment,
+    getInvestors,
+};
