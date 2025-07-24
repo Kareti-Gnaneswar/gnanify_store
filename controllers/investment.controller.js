@@ -2,8 +2,8 @@ const Invest = require('../models/investor.model');
 
 const createInvestment = async(req,res)=>{
     try{
-        const {name, mobile, email, investment, background }=req.body;
-        if (!name || !mobile || !email || !investment){
+        const {name, mobile, email, investment, state, city, background }=req.body;
+        if (!name || !mobile || !email || !investment || !state || !city){
             return res.status(400).json({message:"Please fill all the details"});
         }
         const newInvestor = new Invest({
@@ -11,6 +11,8 @@ const createInvestment = async(req,res)=>{
             mobile,
             email,
             investment,
+            state,
+            city,
             background,
         });
 
