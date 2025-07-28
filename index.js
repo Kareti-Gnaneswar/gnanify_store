@@ -16,7 +16,10 @@ const fileUpload = require('express-fileupload');
 const AdminRoutes = require("./routes/Admin.routes")
 const Payment = require("./routes/payment.routes");
 const ratingRoutes = require('./routes/rating.routes');
+const ContactUs = require("./routes/contactUsRoutes")
+const JobRoute = require("./routes/jobRoutes")
 
+const invest=require('./routes/investor.route');
 const port = process.env.PORT || 3001
 const sec= process.env.JWT_SECRET
 console.log(`this ${sec}`)
@@ -49,6 +52,7 @@ app.use("/api/donar", require("./routes/donar.routes"))
 app.use("/api/report", require("./routes/report.routes"))
 app.use("/earning", Earning)
 app.use("/api", DeliveryAssessment)
+app.use('/api/invest',invest)
 app.use("/api/wishlist", wishlist)
 app.use("/storeAddress", StoreAddress)
 app.use('/api/prescriptions' , require("./routes/prescriptionRoutes"))
@@ -59,6 +63,8 @@ app.use('/api', Active )
 app.use("/api/admin" , AdminRoutes)
 app.use("/api", Payment)
 app.use("/api/ratings", ratingRoutes);
+app.use("/contactus", ContactUs )
+app.use("/job",JobRoute)
 app.listen(port , ()=>{
     console.log(`app is listening at http://localhost:${port}`)
     console.log(`this${sec}`)

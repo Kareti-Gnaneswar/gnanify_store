@@ -16,7 +16,7 @@ const orderSchema = new mongoose.Schema({
       type: String,
       enum: [
         "leave at the door",
-        "dont ring the bell",
+        "don't ring the bell",
         "beware of the pets",
         "give the parcel to guard"
       ],
@@ -55,9 +55,11 @@ const orderSchema = new mongoose.Schema({
   },
   tipAmount: {
   type: Number,
-  default: 0,
 },
-
+printedInvoiceFee: {
+  type: Boolean,
+  default: false,
+},
 
   isActive: { type: Boolean, default: true },
 

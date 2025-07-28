@@ -36,10 +36,15 @@ exports.createOrder = async (req, res) => {
     tax = 0,
     discount = 0,
     total_amount,
-    tipAmount = 0,
+    tipAmount,
+    printedInvoiceFee = false,
     paymentMethod = 'COD',
     isActive = true,
   } = req.body;
+
+  // Log incoming values
+  console.log('tipAmount from req.body:', tipAmount);
+  console.log('printedInvoiceFee from req.body:', printedInvoiceFee);
 
   if (!address_id || !Array.isArray(medicines) || medicines.length === 0 || !subtotal || !total_amount) {
     return res.status(400).json({
@@ -66,6 +71,7 @@ exports.createOrder = async (req, res) => {
       discount,
       total_amount,
       tipAmount,
+      printedInvoiceFee,
       paymentMethod,
       isActive,
       orderId,
@@ -73,6 +79,8 @@ exports.createOrder = async (req, res) => {
     });
 
     await order.save();
+    // Log after saving
+    console.log('Order saved in DB:', order);
 
     let payment;
     if (paymentMethod === 'RAZORPAY') {
@@ -91,6 +99,9 @@ exports.createOrder = async (req, res) => {
       order.payment_id = payment._id;
       await order.save();
 
+      // Log before response
+      console.log('Order being sent in response:', order);
+
       return res.status(201).json({
         success: true,
         message: 'Order created successfully.',
@@ -101,7 +112,7 @@ exports.createOrder = async (req, res) => {
     } else if (paymentMethod === 'CASHFREE') {
       const txnId = `TXN${Date.now()}`;
       const roundedAmount = Number(total_amount).toFixed(2);
-    
+
       try {
         const cashfreeTokenResponse = await axios.post(
           process.env.CASHFREE_ENV === 'test'
@@ -120,14 +131,14 @@ exports.createOrder = async (req, res) => {
             },
           }
         );
-    
+
         const tokenData = cashfreeTokenResponse.data;
-    
+
         if (!tokenData.cftoken) {
           console.error('Failed to get cftoken from Cashfree:', tokenData);
           return res.status(500).json({ success: false, message: 'Failed to generate Cashfree token.' });
         }
-    
+
         payment = await Payment.create({
           orderId: order._id,
           method: 'CASHFREE',
@@ -135,10 +146,13 @@ exports.createOrder = async (req, res) => {
           cashfreeToken: tokenData.cftoken,
           status: 'PENDING',
         });
-    
+
         order.payment_id = payment._id;
         await order.save();
-    
+
+        // Log before response
+        console.log('Order being sent in response:', order);
+
         return res.status(201).json({
           success: true,
           message: 'Order created successfully.',
@@ -152,7 +166,7 @@ exports.createOrder = async (req, res) => {
             paymentId: payment._id,
           },
         });
-    
+
       } catch (err) {
         console.error('Cashfree token generation error:', err?.response?.data || err.message);
         return res.status(500).json({
@@ -179,6 +193,9 @@ exports.createOrder = async (req, res) => {
       const hashString = `${merchantKey}|${txnid}|${total_amount}|${productinfo}|${firstname}|${email}|||||||||||${merchantSalt}`;
       const hash = crypto.createHash('sha512').update(hashString).digest('hex');
 
+      // Log before response
+      console.log('Order being sent in response:', order);
+
       return res.status(201).json({
         success: true,
         message: 'Order created and PayU initiated.',
@@ -203,6 +220,9 @@ exports.createOrder = async (req, res) => {
       order.payment_id = payment._id;
       await order.save();
 
+      // Log before response
+      console.log('Order being sent in response:', order);
+
       return res.status(201).json({
         success: true,
         message: 'Order created successfully (COD).',
@@ -218,8 +238,6 @@ exports.createOrder = async (req, res) => {
     return res.status(500).json({ success: false, message: "Internal server error" });
   }
 };
-
-
 exports.getActiveOrders = async (req , res)=>{
   const userId = req.userId
   try{
@@ -833,7 +851,7 @@ exports.updateOrderInstructions = async (req, res) => {
 
   const allowedInstructions = [
     "leave at the door",
-    "dont ring the bell",
+    "don't ring the bell",
     "beware of the pets",
     "give the parcel to guard"
   ];

@@ -101,14 +101,53 @@ const deleteMedicine = async (req, res) => {
 };
 const getMedicinesBySubCategory = async (req, res) => {
   try {
+    const limit = parseInt(req.query.limit) || 10;
+    const skip = parseInt(req.query.skip) || 0;
     const subcategoryId = req.params.subcategory_id;
-    const medicines = await Medicine.find({ subcategories: subcategoryId });
-    
-   
-    
-    res.status(200).json(medicines);
+    console.log("from subacegjsoie",req.params);
+
+    const medicines = await Medicine.find({ subcategories: subcategoryId })
+      .skip(skip)
+      .limit(limit);
+
+    const totalCount = await Medicine.countDocuments({ subcategories: subcategoryId });
+
+    res.status(200).json({ medicines, totalCount });
   } catch (err) {
     res.status(500).json({ message: err.message });
+  }
+};
+const searchMedicine = async (req, res) => {
+  try {
+    let { medicine_name } = req.query;
+
+    if (!medicine_name) {
+      return res.status(400).json({
+        status: false,
+        message: 'medicine_name query parameter is required',
+      });
+    }
+    medicine_name = medicine_name.trim().replace(/\s+/g, ' ');
+    const regex = new RegExp(medicine_name.split(' ').join('.*'), 'i');
+
+    const medicines = await Medicine.find({
+      medicine_name: { $regex: regex }
+    }).populate({
+      path: 'subcategories',
+      populate: { path: 'category' },
+    });
+
+    res.status(200).json({
+      status: true,
+      message: 'Search successful',
+      medicines,
+    });
+  } catch (error) {
+    res.status(500).json({
+      status: false,
+      message: 'Internal server error',
+      error: error.message,
+    });
   }
 };
 module.exports = {
@@ -118,4 +157,5 @@ module.exports = {
   updateMedicine,
   deleteMedicine,
   getMedicinesBySubCategory,
+  searchMedicine
 };

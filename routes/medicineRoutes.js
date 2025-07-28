@@ -30,5 +30,6 @@ router.get('/medicines/:medicine_id', medicineController.getMedicineById);
 router.put('/medicines/:medicine_id',medicineController.updateMedicine);
 router.delete('/medicines/:medicine_id', medicineController.deleteMedicine);
 router.get('/subcategories/:subcategory_id/medicines', medicineController.getMedicinesBySubCategory);
+router.get('/search',medicineController.searchMedicine);
 
 module.exports = router;

@@ -1,25 +1,30 @@
-async function sentOtpViaWhatsapp(number , otp) {
-    console.log("this is from whatsapp service" , number , otp)
+const fetch = require('node-fetch');
+
+async function sentOtpViaWhatsapp(number, otp) {
+    console.log("Sending WhatsApp OTP:", number, otp)
+    if (!number || !otp) {
+        throw new Error("Number and OTP are required to send WhatsApp OTP");
+    }
+    const otpNum = number.slice(1 , number.length);
+    console.log(otpNum)
     try {
-        // const options = {
-        //     method: "POST",
-        //     body: JSON.stringify({
-        //         session_id: "aa1762a65fb00067",
-        //         to: `${number}`,
-        //         template_id: "685e29df8ee8959aec1b4333",
-        //         otp
-        //     })
-        // }
-        const response = await fetch(`https://wsend.cilwo.com/api/send-message?session_id=aa1762a65fb00067&template_id=685e29df8ee8959aec1b4333&to=${number}&otp=${otp}`)
-        if(response.ok){
-            return;
-        }else{
-            throw new Error("Unable to send otp...")
+        const url = `https://wsend.cilwo.com/api/send-message?session_id=882ee9f5dd57c427&template_id=688228cf8ee8959aec1b434e&to=${otpNum}&otp=${otp}`;
+
+        const response = await fetch(url);
+        const data = await response.text(); // or .json() if it's JSON
+
+        if (response.ok) {
+            console.log("OTP sent via WhatsApp");
+        } else {
+            console.error("Failed to send WhatsApp OTP:");
+            console.error("Status:", response.status);
+            console.error("Body:", data);
+            throw new Error("Failed to send WhatsApp OTP");
         }
     } catch (error) {
-        throw new Error("Error in Sending whatsapp...")
+        console.error("WhatsApp OTP Error:", error.message);
+        throw new Error("Error sending WhatsApp OTP");
     }
 }
-
 
 module.exports = sentOtpViaWhatsapp;
