@@ -22,7 +22,6 @@ async function uploadPrescription(req , res){
         })
 
         await upload.save()
-
         res.status(200).json({msg:"uploaded successfully" , status:true , data:upload})
 
     }catch(err){
