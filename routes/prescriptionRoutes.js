@@ -12,7 +12,7 @@ router.post("/upload-prescription" , upload.single("file") , uploadPrescription)
 router.get("/allprescription", getallprescription )
 
 //get precription by user id 
-router.get('/prescription/:id',userAuth, getprescription)
+router.get('/prescription',userAuth, getprescription)
 
 //delete prescription 
 router.delete("/deleteprescription/:id", deleteprescription)

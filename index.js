@@ -18,7 +18,9 @@ const Payment = require("./routes/payment.routes");
 const ratingRoutes = require('./routes/rating.routes');
 const ContactUs = require("./routes/contactUsRoutes")
 const JobRoute = require("./routes/jobRoutes")
-
+const WebPrescriptionRoutes=require('./routes/WebPrescriptionRoutes')
+const EarlyAccess=require('./routes/EarlyAccessRoutes')
+const Pincode=require('./routes/WebPincodeRouter')
 const invest=require('./routes/investor.route');
 const port = process.env.PORT || 3001
 const sec= process.env.JWT_SECRET
@@ -65,6 +67,9 @@ app.use("/api", Payment)
 app.use("/api/ratings", ratingRoutes);
 app.use("/contactus", ContactUs )
 app.use("/job",JobRoute)
+app.use("/UploadPrescription",WebPrescriptionRoutes)
+app.use("/EarlyAccess",EarlyAccess)
+app.use("/pincode",Pincode)
 app.listen(port , ()=>{
     console.log(`app is listening at http://localhost:${port}`)
     console.log(`this${sec}`)

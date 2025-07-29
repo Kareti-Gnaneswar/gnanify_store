@@ -5,6 +5,7 @@ const orderModels = require('../models/order.models');
 const jwt = require('jsonwebtoken');
 const twilio = require('twilio');
 const nodemailer = require("nodemailer");
+const sentOtpViaWhatsapp = require('../services/whatsappServices');
 require('dotenv').config();
 
     const accountSid = process.env.TWILIO_ACCOUNT_SID;
@@ -176,13 +177,15 @@ const otpLogin = async (req, res) => {
         const otp = Math.floor(100000 + Math.random() * 900000);
         console.log(`OTP for ${mobileNumber}: ${otp}`);
 
-        const message = await client.messages.create({
-            body: `Your OTP is ${otp}`,
-            from: process.env.TWILIO_PHONE_NUMBER,
-            to: `+91${mobileNumber}`
-        });
+        // const message = await client.messages.create({
+        //     body: `Your OTP is ${otp}`,
+        //     from: process.env.TWILIO_PHONE_NUMBER,
+        //     to: `+91${mobileNumber}`
+        // });
 
-        console.log('Message sent:', message.sid);
+        await sentOtpViaWhatsapp(mobileNumber , otp)
+
+        // console.log('Message sent:', message.sid);
         req.session.otp = otp;
         req.session.deliveryBoyId = deliveryBoy._id;
 

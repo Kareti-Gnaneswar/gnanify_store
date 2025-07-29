@@ -19,7 +19,8 @@ async function loginWithOtpViaWhatsapp(req, res) {
         const otp = Math.floor(100000 + Math.random() * 900000);
         console.log("Generated OTP:", otp);
 
-        await sentOtpViaWhatsapp(`+91${mobileNo}`, otp); // include +91
+
+        await sentOtpViaWhatsapp(mobileNo, otp); // include +91
         req.session.whatsappOtp = otp;
 
         return res.status(200).json({ msg: "OTP sent via WhatsApp successfully", status: true });
@@ -27,6 +28,7 @@ async function loginWithOtpViaWhatsapp(req, res) {
         console.error("Error in loginWithOtpViaWhatsapp:", error.message);
         return res.status(500).json({ msg: "Internal server error", status: false });
     }
+
 }
 
 async function verifyWhatsappOtp(req, res) {

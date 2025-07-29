@@ -37,7 +37,7 @@ const User = require('../models/user.models');
                 from: process.env.EMAIL_USER,
                 to: email,
                 subject: 'OTP for Verification',
-                text: `Your mom pharmacy OTP is ${otp}`,
+                text:` Your mom pharmacy OTP is ${otp}`,
             };
 
             transporter.sendMail(mailOptions, (error, info) => {
@@ -92,8 +92,8 @@ const getUserDetails = async (req, res) => {
         return res.status(200).json({ message: 'User details fetched successfully', userDetails });
     } catch (error) {
         console.error('Error fetching user details:', error);
-        return res.status(500).json({ message: 'Internal server error' });
-    }
+        return res.status(500).json({ message: 'Internal server error' });
+    }
 }
 
     // Register user (update user details if not already registered)
@@ -167,13 +167,13 @@ const getUserDetails = async (req, res) => {
             const otp = Math.floor(100000 + Math.random() * 900000);
             console.log(`OTP for ${mobileNo}: ${otp}`);
 
-            const message = await client.messages.create({
-                body: `Your OTP is ${otp}`,
-                from: process.env.TWILIO_PHONE_NUMBER,
-                to: `+91${mobileNo}`
-            });
+            // const message = await client.messages.create({
+            //     body: `Your OTP is ${otp}`,
+            //     from: process.env.TWILIO_PHONE_NUMBER,
+            //     to:`+91${mobileNo}`
+            // });
 
-            console.log('Message sent:', message.sid);
+            // console.log('Message sent:', message.sid);
             req.session.otp = otp;
             req.session.userId = user._id;
 

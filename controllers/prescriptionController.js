@@ -4,7 +4,8 @@ const {DeleteObjectCommand} = require("@aws-sdk/client-s3")
 
 async function uploadPrescription(req , res){
     try{
-        const prescriptionUrl = req.file.location 
+        console.log("this is upload" , req.file)
+        const prescriptionUrl = req.file.location  
         const {userId} = req.body
 
         const prescriptionId = Date.now().toString()
@@ -21,7 +22,6 @@ async function uploadPrescription(req , res){
         })
 
         await upload.save()
-
         res.status(200).json({msg:"uploaded successfully" , status:true , data:upload})
 
     }catch(err){
