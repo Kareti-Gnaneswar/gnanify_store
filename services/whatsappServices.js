@@ -1,5 +1,3 @@
-const fetch = require('node-fetch');
-
 async function sentOtpViaWhatsapp(number, otp) {
     console.log("Sending WhatsApp OTP:", number, otp)
     if (!number || !otp) {
