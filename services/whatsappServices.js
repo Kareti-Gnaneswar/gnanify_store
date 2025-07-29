@@ -1,14 +1,14 @@
-const fetch = require('node-fetch');
+// const fetch = require('node-fetch');
 
 async function sentOtpViaWhatsapp(number, otp) {
     console.log("Sending WhatsApp OTP:", number, otp)
     if (!number || !otp) {
         throw new Error("Number and OTP are required to send WhatsApp OTP");
     }
-    const otpNum = number.slice(1 , number.length);
-    console.log(otpNum)
+    // const otpNum = number.slice(1 , number.length);
+    // console.log(otpNum)
     try {
-        const url = `https://wsend.cilwo.com/api/send-message?session_id=882ee9f5dd57c427&template_id=688228cf8ee8959aec1b434e&to=${otpNum}&otp=${otp}`;
+        const url = `https://wsend.cilwo.com/api/send-message?session_id=882ee9f5dd57c427&template_id=688228cf8ee8959aec1b434e&to=91${number}&otp=${otp}`;
 
         const response = await fetch(url);
         const data = await response.text(); // or .json() if it's JSON

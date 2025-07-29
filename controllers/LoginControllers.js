@@ -20,7 +20,7 @@ async function loginWithOtpViaWhatsapp(req, res) {
         console.log("Generated OTP:", otp);
 
 
-        await sentOtpViaWhatsapp(`+91${mobileNo}`, otp); // include +91
+        await sentOtpViaWhatsapp(mobileNo, otp); // include +91
         req.session.whatsappOtp = otp;
 
         return res.status(200).json({ msg: "OTP sent via WhatsApp successfully", status: true });
