@@ -9,7 +9,7 @@ const createDepartment = async (req, res) => {
     });
 
     await department.save();
-    res.status(201).json({ message: 'Department created', department });
+    res.status(201).json({ message: "Department created", department });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -27,7 +27,8 @@ const getAllDepartments = async (req, res) => {
 const getDepartmentById = async (req, res) => {
   try {
     const department = await Department.findById(req.params.id);
-    if (!department) return res.status(404).json({ message: 'Department not found' });
+    if (!department)
+      return res.status(404).json({ message: "Department not found" });
     res.status(200).json(department);
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -44,9 +45,10 @@ const updateDepartment = async (req, res) => {
       { new: true, runValidators: true }
     );
 
-    if (!department) return res.status(404).json({ message: 'Department not found' });
+    if (!department)
+      return res.status(404).json({ message: "Department not found" });
 
-    res.status(200).json({ message: 'Department updated', department });
+    res.status(200).json({ message: "Department updated", department });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -55,8 +57,9 @@ const updateDepartment = async (req, res) => {
 const deleteDepartment = async (req, res) => {
   try {
     const department = await Department.findByIdAndDelete(req.params.id);
-    if (!department) return res.status(404).json({ message: 'Department not found' });
-    res.status(200).json({ message: 'Department deleted', department });
+    if (!department)
+      return res.status(404).json({ message: "Department not found" });
+    res.status(200).json({ message: "Department deleted", department });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -69,20 +72,23 @@ const searchjobs = async (req, res) => {
     if (!role && !location && !experience && !department) {
       return res.status(400).json({
         status: false,
-        message: 'At least one of role, location, experience, or department must be provided',
+        message:
+          "At least one of role, location, experience, or department must be provided",
       });
     }
 
+    // Normalize inputs
     role = role?.trim().toLowerCase();
     location = location?.trim().toLowerCase();
     experience = experience?.trim();
     department = department?.trim().toLowerCase();
 
+    // Get all departments and flatten their job uploads
     const departments = await Department.find();
-
     let allJobs = [];
-    departments.forEach(dept => {
-      dept.jobUpload.forEach(job => {
+
+    departments.forEach((dept) => {
+      dept.jobUpload.forEach((job) => {
         allJobs.push({
           ...job.toObject(),
           department_name: dept.department_name,
@@ -90,43 +96,51 @@ const searchjobs = async (req, res) => {
       });
     });
 
-    const filteredJobs = allJobs.filter(job => {
+    // Apply filtering
+    const filteredJobs = allJobs.filter((job) => {
       const matchRole = role
-        ? new RegExp(role.split(' ').join('.*'), 'i').test(job.role?.toLowerCase() || '')
+        ? new RegExp(role.split(" ").join(".*"), "i").test(
+            job.role?.toLowerCase() || ""
+          )
         : true;
 
       const matchLocation = location
-        ? new RegExp(location.split(' ').join('.*'), 'i').test(job.location?.toLowerCase() || '')
+        ? new RegExp(location.split(" ").join(".*"), "i").test(
+            job.location?.toLowerCase() || ""
+          )
         : true;
 
       const matchExperience = experience
-        ? parseInt(job.experience || '0') >= parseInt(experience)
+        ? parseInt(job.experience || "0") >= parseInt(experience)
         : true;
 
       const matchDepartment = department
-        ? new RegExp(department.split(' ').join('.*'), 'i').test(job.department_name?.toLowerCase() || '')
+        ? new RegExp(department.split(" ").join(".*"), "i").test(
+            job.department_name?.toLowerCase() || ""
+          )
         : true;
 
       return matchRole && matchLocation && matchExperience && matchDepartment;
     });
 
-    filteredJobs.sort((a, b) => new Date(b.date_published) - new Date(a.date_published));
+    // Sort by most recent
+    filteredJobs.sort(
+      (a, b) => new Date(b.date_published) - new Date(a.date_published)
+    );
 
-    res.status(200).json({
+    return res.status(200).json({
       status: true,
-      message: 'Search successful',
+      message: "Search successful",
       jobUpload: filteredJobs,
     });
   } catch (error) {
-    res.status(500).json({
+    return res.status(500).json({
       status: false,
-      message: 'Internal server error',
+      message: "Internal server error",
       error: error.message,
     });
   }
 };
-
-
 
 module.exports = {
   createDepartment,
