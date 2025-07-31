@@ -11,7 +11,7 @@ const WebPrescriptionSchema= new mongoose.Schema({
     },
     gender:{
         type:String,
-        enum:["male","feamle","not preferable"]
+        enum:["male","female","not preferable"]
     },
     age:{
         type:String,
@@ -29,10 +29,6 @@ const WebPrescriptionSchema= new mongoose.Schema({
     imageurl:{
        type:String,
        required:true
-    },
-    id:{
-        type:String,
-        required:true
     }
 },{timestamps:true})
 
