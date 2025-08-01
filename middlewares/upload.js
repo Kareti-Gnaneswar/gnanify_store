@@ -13,7 +13,7 @@ const upload = multer({
     },
     key: (req, file, cb) => {
       const uniqueName = Date.now() + '-' + file.originalname;
-      cb(null, uniqueName);
+      cb(null,`${process.env.AWS_PRESCRIPTION_FOLDER}${uniqueName}`);
     }
   })
 });
