@@ -69,13 +69,13 @@ const searchjobs = async (req, res) => {
   try {
     let { role, location, experience, department } = req.query;
 
-    if (!role && !location && !experience && !department) {
-      return res.status(400).json({
-        status: false,
-        message:
-          "At least one of role, location, experience, or department must be provided",
-      });
-    }
+    // if (!role && !location && !experience && !department) {
+    //   return res.status(400).json({
+    //     status: false,
+    //     message:
+    //       "At least one of role, location, experience, or department must be provided",
+    //   });
+    // }
 
     // Normalize inputs
     role = role?.trim().toLowerCase();
