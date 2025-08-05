@@ -116,4 +116,4 @@ DeliveryBoySchema.pre('save', function (next) {
   next();
 });
 
-module.exports = mongoose.model('DeliveryBoy', DeliveryBoySchema);
+  module.exports = mongoose.model('DeliveryBoy', DeliveryBoySchema);
