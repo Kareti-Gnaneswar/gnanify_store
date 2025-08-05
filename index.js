@@ -21,6 +21,7 @@ const JobRoute = require("./routes/jobRoutes")
 const WebPrescriptionRoutes=require('./routes/WebPrescriptionRoutes')
 const EarlyAccess=require('./routes/EarlyAccessRoutes')
 const Pincode=require('./routes/WebPincodeRouter')
+const employee=require('./routes/employeesRoutes')
 const invest=require('./routes/investor.route');
 const port = process.env.PORT || 3001
 const sec= process.env.JWT_SECRET
@@ -70,6 +71,7 @@ app.use("/job",JobRoute)
 app.use("/UploadPrescription",WebPrescriptionRoutes)
 app.use("/EarlyAccess",EarlyAccess)
 app.use("/pincode",Pincode)
+app.use('/employee',employee)
 app.listen(port , ()=>{
     console.log(`app is listening at http://localhost:${port}`)
     console.log(`this${sec}`)
