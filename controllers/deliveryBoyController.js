@@ -61,7 +61,7 @@ require('dotenv').config();
       const deliveryBoyId = req.deliveryBoyId;
   
       try {
-          const deliveryBoy = await DeliveryBoy.findById(deliveryBoyId);
+          const deliveryBoy = await DeliveryBoy.findById(deliveryBoyId);  
           if (!deliveryBoy) {
               return res.status(404).json({ message: 'Delivery boy not found' });
           }
@@ -162,6 +162,7 @@ const getDeliveryBoyByIdID = async (req, res) => {
   }
 };
 
+
 const otpLogin = async (req, res) => {
     const { mobileNumber } = req.body;
 
@@ -190,12 +191,13 @@ const otpLogin = async (req, res) => {
         req.session.deliveryBoyId = deliveryBoy._id;
 
         return res.status(200).json({ message: 'OTP sent successfully', deliveryBoyId: deliveryBoy._id });
+        
     } catch (error) {
         console.error('Error logging in user:', error);
         return res.status(500).json({ message: 'Internal server error' });
     }
 };
-
+// console.log(deliveryBoy._id)
 
    const verifyOtp = async (req, res) => {
     const { otp, mobileNumber} = req.body;
@@ -296,7 +298,11 @@ const updateLoginHours = async (req, res) => {
 
 
 const deleteDeliveryBoy = async (req, res) => {
+  console.log("this is coming from the deliveryboy backend");
+  
   const deliveryBoyId = req.deliveryBoyId;
+  console.log(deliveryBoyId);
+  
   try {
     const deliveryBoy = await DeliveryBoy.findByIdAndDelete(deliveryBoyId);
     if (!deliveryBoy) {
@@ -321,6 +327,8 @@ catch (error) {
     console.error('Error fetching active orders:', error);
     res.status(500).json({ error: error.message });
 }}  
+
+
 
     module.exports = {
       createDeliveryBoy,
